@@ -29,6 +29,7 @@ import {
   DEFAULT_VIZ_SETTINGS,
   formatPrice,
   formatTokenCount,
+  headerCounterText,
   parseChartMetric,
   parseGearSettings,
   parseHeaderClick,
@@ -219,7 +220,7 @@ function TokenUsageHeaderButton({ threadId, isCompactViewport }: PluginThreadHea
   const isError = state.kind === "error";
   const buttonText =
     state.kind === "ready"
-      ? `${formatTokenCount(state.usage.totals.total)} · ${formatPrice(state.usage.totals.cost, state.usage.totals.unpricedModels)}`
+      ? headerCounterText(state.usage.totals, isCompactViewport)
       : state.kind === "no-session"
         ? "–"
         : state.kind === "loading"
@@ -244,10 +245,12 @@ function TokenUsageHeaderButton({ threadId, isCompactViewport }: PluginThreadHea
       onClick={opensPanel ? openSessionPanel : undefined}
     >
       <Icon name={isError ? "AlertCircle" : "ChartColumn"} className={cn("size-3.5", isError && "text-destructive")} aria-hidden="true" />
-      {/* The SDK's contract for isCompactViewport: "Collapse to an
-          icon-sized control when it is true — the row is short." The
-          number stays available via aria-label. */}
-      {buttonText && !isCompactViewport && <span className={cn(isError && "text-destructive")}>{buttonText}</span>}
+      {/* The SDK asks for an icon-sized control on a phone; the owner wants
+          the thread's price there anyway, so a phone keeps the price alone
+          (headerCounterText) and drops the token count and placeholders. */}
+      {buttonText && (!isCompactViewport || state.kind === "ready") && (
+        <span className={cn(isError && "text-destructive")}>{buttonText}</span>
+      )}
     </Button>
   );
   if (opensPanel) return trigger;
