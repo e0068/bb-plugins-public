@@ -2,7 +2,7 @@
 // lookups that could vary between renders — same input always produces the
 // same string.
 import type { ChartMetric } from "./gear-settings";
-import type { BucketVariantUsage, TokensBucket } from "./types";
+import type { BucketVariantUsage, TokensBucket, TokensTotals } from "./types";
 
 /**
  * Human-readable token count: 1.4M / 30.1k / 512. Mirrors tools/tokens.py's
@@ -48,6 +48,19 @@ export function formatAmountLabel(value: number, metric: ChartMetric): string {
 export function formatPrice(usd: number, unpricedModels: readonly string[] | undefined): string {
   if (!unpricedModels?.length) return formatCost(usd);
   return usd > 0 ? `≥ ${formatCost(usd)}` : "API price unavailable";
+}
+
+/**
+ * The thread-header counter's text: "tokens · price" on a wide screen, the
+ * price alone on a phone — the header row is short there, and the price is
+ * what the owner glances at.
+ */
+export function headerCounterText(
+  totals: Pick<TokensTotals, "total" | "cost" | "unpricedModels">,
+  compact: boolean,
+): string {
+  const price = formatPrice(totals.cost, totals.unpricedModels);
+  return compact ? price : `${formatTokenCount(totals.total)} · ${price}`;
 }
 
 /**
